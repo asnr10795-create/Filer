@@ -39,7 +39,23 @@ jobs:
         if: inputs.arch == 'arm64' || inputs.arch == 'both'
         run: rustup target add aarch64-pc-windows-msvc
       - name: Install Inno Setup
-        uses: $/.github/actions/install-inno-setup
+        shell: pwsh
+        env:
+          INNO_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe
+          INNO_SHA256: a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          Invoke-WebRequest -Uri $env:INNO_URL -OutFile $setup -UseBasicParsing
+          $hash = (Get-FileHash -Path $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne $env:INNO_SHA256) { throw "Inno Setup SHA-256 mismatch: $hash" }
+          $dir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          $switches = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS', '/NOICONS', "/DIR=$dir"
+          $installed = Start-Process -FilePath $setup -ArgumentList $switches -Wait -PassThru
+          if ($installed.ExitCode -ne 0) { throw "Inno Setup install failed ($($installed.ExitCode))" }
+          $iscc = Join-Path $dir 'ISCC.exe'
+          if (-not (Test-Path $iscc)) { throw "$iscc not found" }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Build portable exe and installer
         shell: bash
         run: |
