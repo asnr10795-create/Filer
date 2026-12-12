@@ -664,7 +664,10 @@ pub(super) static ROWS: &[Row] = &[
         appearance::corner_radius,
     )
     .words(&["rounding", "rounded corners", "square"])
-    .holds(plain!(corner_radius, |s| Cow::Owned(format!("{} px", s.corner_radius)))),
+    .holds(plain!(corner_radius, |s| Cow::Owned(format!(
+        "{} px",
+        s.corner_radius
+    )))),
     // Where the layout editor and the way back to the built-in arrangement can always be found,
     // whatever was hidden; the arrangement itself isn't a setting of any row (`layout.rs`).
     Row::new(
