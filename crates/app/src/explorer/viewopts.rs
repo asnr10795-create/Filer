@@ -108,16 +108,18 @@ impl Explorer {
         }
         if mode == ViewMode::Details {
             choices.push(Choice::Switch(ViewSwitch::DetailsTree));
+        }
+        choices.extend([
+            Choice::Switch(ViewSwitch::ShowHidden),
+            Choice::Switch(ViewSwitch::ShowExtensions),
+        ]);
+        if mode == ViewMode::Details {
             choices.extend(
                 crate::prefs::Col::MOVABLE
                     .into_iter()
                     .map(|col| Choice::Switch(ViewSwitch::Column(col))),
             );
         }
-        choices.extend([
-            Choice::Switch(ViewSwitch::ShowHidden),
-            Choice::Switch(ViewSwitch::ShowExtensions),
-        ]);
         choices
     }
 
