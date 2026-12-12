@@ -1,0 +1,64 @@
+name: test downloads
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Windows architecture to build
+        type: choice
+        required: true
+        default: x64
+        options:
+          - x64
+          - arm64
+          - both
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ inputs.arch }} test downloads
+    runs-on: windows-latest
+    env:
+      ARCH: ${{ inputs.arch }}
+      ARKE_REQUIRE_SETUP: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: test-downloads-${{ inputs.arch }}
+          workspaces: ". -> target/dist"
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-about
+      - name: Add ARM64 target
+        if: inputs.arch == 'arm64' || inputs.arch == 'both'
+        run: rustup target add aarch64-pc-windows-msvc
+      - name: Install Inno Setup
+        uses: $/.github/actions/install-inno-setup
+      - name: Build portable exe and installer
+        shell: bash
+        run: |
+          args=(nightly --fast)
+          if [ "$ARCH" != both ]; then args+=(--arch "$ARCH"); fi
+          cargo xtask build "${args[@]}"
+          ls -lah dist-fast
+          {
+            echo "## Test downloads"
+            echo
+            echo "- Architecture: $ARCH"
+            echo "Included executable files:"
+            for file in dist-fast/*.exe; do echo "- $(basename "$file")"; done
+            echo
+            echo "Download the ZIP from this run's Artifacts section. It contains the installer, portable executable, SHA-256 files, release notes, and third-party licenses."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arke-test-build-${{ inputs.arch }}-${{ github.run_number }}
+          path: dist-fast/
+          if-no-files-found: error
+          retention-days: 14

@@ -32,6 +32,10 @@ GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
 
 </div>
 
+### 測試版下載（此 Fork）
+
+執行 [Build test downloads](https://github.com/asnr10795-create/Filer/actions/workflows/test-downloads.yml)，選擇 x64、ARM64 或兩者。建置完成後，在該次執行頁面的 **Artifacts** 下載 ZIP；裡面有安裝版（*-setup.exe）、免安裝版（arke-*.exe）、校驗碼與授權檔。測試產物保留 14 天，並非正式簽章版本。
+
 > [!IMPORTANT]
 > Arke 只在 [GitHub Releases](https://github.com/Koimsurai/Arke/releases) 和 [Scoop bucket](https://github.com/Koimsurai/scoop-bucket) 發布。其他下載站（包括 `arke-explorer.com`）都不是我經營的，上面的檔案也和官方版本不一致。每個版本都附有 SHA-256 校驗值可以核對；官方的 Arke 第一次啟動時也不會要求系統管理員權限。
 

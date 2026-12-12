@@ -32,6 +32,10 @@ GPU-rendered, written in Rust, one small exe.</p>
 
 </div>
 
+### Test builds (this fork)
+
+Run [Build test downloads](https://github.com/asnr10795-create/Filer/actions/workflows/test-downloads.yml), select an architecture, then download the ZIP from the completed run's **Artifacts** section. It contains both the installer (*-setup.exe) and portable executable (arke-*.exe), plus checksums and license files. Test artifacts expire after 14 days and are not signed release downloads.
+
 > [!IMPORTANT]
 > Arke is published only here on [GitHub Releases](https://github.com/Koimsurai/Arke/releases) and through the [Scoop bucket](https://github.com/Koimsurai/scoop-bucket). Other download sites, including `arke-explorer.com`, aren't run by me, and their files don't match the official releases. Every release lists SHA-256 checksums to check against, and Arke never asks for administrator rights when it first starts.
 
