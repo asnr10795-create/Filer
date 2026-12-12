@@ -527,14 +527,17 @@ pub fn set_corner_radius(radius: u8) -> bool {
     true
 }
 
+/// Radius for small controls, badges, keycaps, and thumbnails.
 // Controls up to 24 px (subtle buttons, small icon buttons, chips), badges, keycaps, thumbnails.
 pub fn r_4() -> Pixels {
     scaled_px(4. * corner_scale())
 }
+/// Radius for buttons, text boxes, rows, menus, and cards.
 // Controls from 26 to 32 px (buttons, text boxes), rows, menu rows, cards.
 pub fn r_8() -> Pixels {
     scaled_px(8. * corner_scale())
 }
+/// Radius for floating surfaces such as menus, flyouts, dialogs, and toasts.
 // Floating surfaces: menus, dropdown lists, flyouts, dialogs, toasts.
 pub fn r_12() -> Pixels {
     scaled_px(12. * corner_scale())

@@ -671,7 +671,7 @@ pub(super) static ROWS: &[Row] = &[
     // Where the layout editor and the way back to the built-in arrangement can always be found,
     // whatever was hidden; the arrangement itself isn't a setting of any row (`layout.rs`).
     Row::new(
-        (P::Appearance, G::Type, 40),
+        (P::Appearance, G::Type, 50),
         "layout",
         "settings.layout",
         arrangement::layout_row,
