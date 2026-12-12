@@ -416,6 +416,8 @@ pub(super) enum ViewSwitch {
     ShowHidden,
     /// File name extensions.
     ShowExtensions,
+    /// A Details-view column.
+    Column(crate::prefs::Col),
 }
 
 impl ViewSwitch {
@@ -426,6 +428,7 @@ impl ViewSwitch {
             Self::DetailsTree => s.details_tree,
             Self::ShowHidden => s.show_hidden,
             Self::ShowExtensions => s.show_extensions,
+            Self::Column(col) => col.enabled_in(s),
         }
     }
 
@@ -436,6 +439,11 @@ impl ViewSwitch {
             Self::DetailsTree => s.details_tree = !s.details_tree,
             Self::ShowHidden => s.show_hidden = !s.show_hidden,
             Self::ShowExtensions => s.show_extensions = !s.show_extensions,
+            Self::Column(col) => {
+                if let Some(on) = col.setting(s) {
+                    *on = !*on;
+                }
+            }
         }
     }
 }
