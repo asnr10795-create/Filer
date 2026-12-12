@@ -251,7 +251,10 @@ fn corner_radius_slider(value: u8, dragging: Rc<std::cell::Cell<bool>>) -> AnyEl
     .w(slider_w());
     div()
         .id("corner-radius")
-        .a11y(gpui::Role::Slider, t!("settings.corner_radius").into_owned())
+        .a11y(
+            gpui::Role::Slider,
+            t!("settings.corner_radius").into_owned(),
+        )
         .a11y_node(move |node| {
             node.set_numeric_value(f64::from(value));
             node.set_min_numeric_value(0.);
@@ -280,7 +283,12 @@ fn corner_radius_slider(value: u8, dragging: Rc<std::cell::Cell<bool>>) -> AnyEl
         .items_center()
         .gap(theme::s_12())
         .child(track)
-        .child(div().w(crate::theme::scaled_px(36.)).text_color(theme::text_muted()).child(format!("{value}px")))
+        .child(
+            div()
+                .w(crate::theme::scaled_px(36.))
+                .text_color(theme::text_muted())
+                .child(format!("{value}px")),
+        )
         .into_any_element()
 }
 
