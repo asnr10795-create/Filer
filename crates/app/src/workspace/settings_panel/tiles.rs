@@ -374,6 +374,12 @@ fn themes(
             t!("settings.theme_dark"),
             window(true, gray).into_any_element(),
         ));
+        options.push((
+            ThemeMode::HighContrast,
+            None,
+            t!("settings.theme_high_contrast"),
+            window(true, false).into_any_element(),
+        ));
     }
     options.push((ThemeMode::System, None, t!("settings.theme_system"), system));
     let mut picks = Vec::new();

@@ -228,6 +228,62 @@ pub(super) fn density(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElemen
     )
 }
 
+/// Component corner radius slider, from square corners to a 20 px maximum.
+pub(super) fn corner_radius(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::Theme,
+        t!("settings.corner_radius"),
+        Some(t!("settings.corner_radius_desc")),
+        corner_radius_slider(p.s.corner_radius, Rc::clone(&p.panel.slider_drag)),
+    )
+}
+
+fn corner_radius_slider(value: u8, dragging: Rc<std::cell::Cell<bool>>) -> AnyElement {
+    let value = value.min(20);
+    let track = crate::slider::slider(
+        f32::from(value) / 20.,
+        dragging,
+        Rc::new(|fraction: f32, _: &mut Window, cx: &mut App| {
+            let radius = (fraction * 20.).round() as u8;
+            set(cx, |settings| settings.corner_radius = radius);
+        }),
+    )
+    .w(slider_w());
+    div()
+        .id("corner-radius")
+        .a11y(gpui::Role::Slider, t!("settings.corner_radius").into_owned())
+        .a11y_node(move |node| {
+            node.set_numeric_value(f64::from(value));
+            node.set_min_numeric_value(0.);
+            node.set_max_numeric_value(20.);
+            node.set_numeric_value_step(1.);
+        })
+        .key_stop()
+        .rounded(theme::r_8())
+        .on_key_down(move |event: &gpui::KeyDownEvent, _, cx| {
+            if event.keystroke.modifiers.modified() {
+                return;
+            }
+            let to = match event.keystroke.key.as_str() {
+                "left" | "down" => value.saturating_sub(1),
+                "right" | "up" => value.saturating_add(1).min(20),
+                "pagedown" => value.saturating_sub(5),
+                "pageup" => value.saturating_add(5).min(20),
+                "home" => 0,
+                "end" => 20,
+                _ => return,
+            };
+            cx.stop_propagation();
+            set(cx, |settings| settings.corner_radius = to);
+        })
+        .flex()
+        .items_center()
+        .gap(theme::s_12())
+        .child(track)
+        .child(div().w(crate::theme::scaled_px(36.)).text_color(theme::text_muted()).child(format!("{value}px")))
+        .into_any_element()
+}
+
 /// The background image card's thumbnail.
 pub(super) struct BackdropThumb {
     path: PathBuf,
@@ -260,6 +316,7 @@ pub(super) fn theme_label(mode: ThemeMode) -> Cow<'static, str> {
         ThemeMode::System => t!("settings.theme_system"),
         ThemeMode::Light => t!("settings.theme_light"),
         ThemeMode::Dark => t!("settings.theme_dark"),
+        ThemeMode::HighContrast => t!("settings.theme_high_contrast"),
     }
 }
 

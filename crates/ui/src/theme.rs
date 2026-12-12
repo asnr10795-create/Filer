@@ -153,22 +153,41 @@ macro_rules! scaled {
     };
 }
 
+fn scaled_font_px(base: f32) -> Pixels {
+    let density = match ROOM.load(Ordering::Relaxed) {
+        0 => 0.96,
+        2 => 1.04,
+        _ => 1.,
+    };
+    scaled_px(base * density)
+}
+
+macro_rules! scaled_font {
+    ($name:ident, $base:expr) => {
+        #[doc = concat!(stringify!($base), " px at 100%, at the current density and scale.")]
+        #[inline]
+        pub fn $name() -> Pixels {
+            scaled_font_px($base)
+        }
+    };
+}
+
 // Tiny marks beside other text only (a menu button's access key, counts and sort numbers);
 // everything else reads at 12 px or more, key labels too (`components::Keycap`).
-scaled!(fs_11, 11.);
+scaled_font!(fs_11, 11.);
 // Secondary text: dates, types, sizes, captions, hints; a panel's labels.
-scaled!(fs_12, 12.);
+scaled_font!(fs_12, 12.);
 // Dense body: card headings, Properties' labels, the corner cards' text.
-scaled!(fs_13, 13.);
+scaled_font!(fs_13, 13.);
 // Body: list names, menu items, sidebar items, a nav group's heading, settings rows, dialog text
 // (WinUI's body size).
-scaled!(fs_14, 14.);
+scaled_font!(fs_14, 14.);
 // A dialog's title and a page's section headings, semibold.
-scaled!(fs_15, 15.);
+scaled_font!(fs_15, 15.);
 // A window's or a hero's title (Properties, About), semibold.
-scaled!(fs_20, 20.);
+scaled_font!(fs_20, 20.);
 // Page titles (Home, Settings), semibold.
-scaled!(fs_24, 24.);
+scaled_font!(fs_24, 24.);
 
 // --- Spacing and heights (multiples of 4) ---
 
@@ -312,7 +331,7 @@ pub fn paper_gap() -> Pixels {
 /// The paper's corner radius. It shrinks with [`paper_gap`] so the paper's corner keeps close to
 /// the window's own (8 px) corner; a large radius in a thin gap looks loose.
 pub fn r_paper() -> Pixels {
-    by_room(6., 8., 12.)
+    by_room(6., 8., 12.) * corner_scale()
 }
 
 // --- The file list's insets (#448) ---
@@ -335,7 +354,7 @@ pub fn row_wash_inset() -> Pixels {
 /// Corner radius of a list row's highlight. A compact row's highlight (19 px) takes a smaller one
 /// so its sides keep some straight edge, as a standard row's do.
 pub fn r_row() -> Pixels {
-    by_room(6., 8., 8.)
+    by_room(6., 8., 8.) * corner_scale()
 }
 
 // --- The photo wall (#289) ---
@@ -349,7 +368,7 @@ pub fn photo_gap() -> Pixels {
 /// Corner radius of a picture on the photo wall: small enough that a narrow gap still reads as a
 /// seam, not as rounded cards.
 pub fn r_photo() -> Pixels {
-    by_room(3., 4., 6.)
+    by_room(3., 4., 6.) * corner_scale()
 }
 
 /// Height of the photo wall's timeline bar (the month shown and the years to jump to).
@@ -491,12 +510,35 @@ scaled!(icon_sm, 12.);
 
 // --- Radii: outer - padding = inner ---
 
+// Component radii scale proportionally from the user's chosen maximum (12 px by default).
+static CORNER_RADIUS: AtomicU32 = AtomicU32::new(12);
+
+fn corner_scale() -> f32 {
+    CORNER_RADIUS.load(Ordering::Relaxed) as f32 / 12.
+}
+
+/// Sets the maximum corner radius in logical pixels (0–20). Returns whether it changed.
+pub fn set_corner_radius(radius: u8) -> bool {
+    let radius = u32::from(radius.min(20));
+    if CORNER_RADIUS.swap(radius, Ordering::Relaxed) == radius {
+        return false;
+    }
+    LOOK.fetch_add(1, Ordering::Relaxed);
+    true
+}
+
 // Controls up to 24 px (subtle buttons, small icon buttons, chips), badges, keycaps, thumbnails.
-scaled!(r_4, 4.);
+pub fn r_4() -> Pixels {
+    scaled_px(4. * corner_scale())
+}
 // Controls from 26 to 32 px (buttons, text boxes), rows, menu rows, cards.
-scaled!(r_8, 8.);
+pub fn r_8() -> Pixels {
+    scaled_px(8. * corner_scale())
+}
 // Floating surfaces: menus, dropdown lists, flyouts, dialogs, toasts.
-scaled!(r_12, 12.);
+pub fn r_12() -> Pixels {
+    scaled_px(12. * corner_scale())
+}
 /// Pills, progress bars.
 pub const R_FULL: Pixels = px(999.);
 /// Line height (relative to the font size) for text in a box shorter than the default line
@@ -751,6 +793,34 @@ pub(crate) const GRAY: Palette = Palette {
     ..DARK
 };
 
+/// Black and white, with bright signals and opaque borders for high contrast mode.
+const HIGH_CONTRAST: Palette = Palette {
+    ground: hex(0x000000),
+    surface: hex(0x000000),
+    overlay: hex(0x000000),
+    ink: hex(0xffffff),
+    signal: hex(0xffff00),
+    danger: hex(0xff6060),
+    danger_surface: hex(0x240000),
+    synced: hex(0x00ff00),
+    diff_unique: hex(0x00ffff),
+    diff_changed: hex(0xffff00),
+    on_signal: hex(0x000000),
+    veil: hex(0x000000),
+    frame_tint: 0.,
+    a_muted: 1.,
+    a_subtle: 1.,
+    a_disabled: 0.72,
+    a_line: 0.70,
+    a_line_strong: 1.,
+    a_wash: 0.14,
+    a_wash_strong: 0.24,
+    a_signal_wash: 0.32,
+    a_fill_disabled: 0.28,
+    kind_l: DARK.kind_l,
+    kind_c: DARK.kind_c,
+};
+
 /// What differs between the two dark shades besides the palette.
 struct DarkShade {
     /// Base of the translucent paper under Mica.
@@ -774,6 +844,7 @@ const GRAY_SHADE: DarkShade = DarkShade {
 };
 
 static IS_DARK: AtomicBool = AtomicBool::new(false);
+static HIGH_CONTRAST_MODE: AtomicBool = AtomicBool::new(false);
 /// The dark theme uses the gray shade ([`GRAY`]) instead of the near-black one ([`DARK`]).
 static DARK_GRAY: AtomicBool = AtomicBool::new(false);
 static MICA: AtomicBool = AtomicBool::new(false);
@@ -1227,6 +1298,15 @@ pub fn is_dark() -> bool {
     IS_DARK.load(Ordering::Relaxed)
 }
 
+/// Enables or disables the high contrast palette. Returns whether it changed.
+pub fn set_high_contrast(enabled: bool) -> bool {
+    let changed = HIGH_CONTRAST_MODE.swap(enabled, Ordering::Relaxed) != enabled;
+    if changed {
+        LOOK.fetch_add(1, Ordering::Relaxed);
+    }
+    changed
+}
+
 /// Picks the dark theme's shade: gray (Arke 0.4's) or near-black. Returns whether it changed;
 /// set it before the accent and tint, which are worked out against the palette.
 pub fn set_dark_gray(gray: bool) -> bool {
@@ -1238,7 +1318,9 @@ pub fn set_dark_gray(gray: bool) -> bool {
 }
 
 fn dark_palette() -> &'static Palette {
-    if DARK_GRAY.load(Ordering::Relaxed) {
+    if HIGH_CONTRAST_MODE.load(Ordering::Relaxed) {
+        &HIGH_CONTRAST
+    } else if DARK_GRAY.load(Ordering::Relaxed) {
         &GRAY
     } else {
         &DARK

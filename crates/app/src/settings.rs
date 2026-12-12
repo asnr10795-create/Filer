@@ -268,6 +268,7 @@ pub(crate) enum ThemeMode {
     System,
     Light,
     Dark,
+    HighContrast,
 }
 
 /// Accent color for selection, focus and buttons. Stored as a string: `"arke"` (default orange),
@@ -948,6 +949,8 @@ pub(crate) struct Settings {
     pub(crate) favorite_names: crate::place_names::Names,
     #[serde(deserialize_with = "lenient::theme")]
     pub(crate) theme: ThemeMode,
+    /// Maximum UI corner radius in logical pixels (0–20).
+    pub(crate) corner_radius: u8,
     /// Background of the dark theme.
     #[serde(deserialize_with = "lenient::dark_shade")]
     pub(crate) dark_shade: DarkShade,
@@ -1276,6 +1279,7 @@ impl Default for Settings {
             place_names: crate::place_names::Names::new(),
             favorite_names: crate::place_names::Names::new(),
             theme: ThemeMode::default(),
+            corner_radius: 12,
             accent: Accent::default(),
             tint: Tint::default(),
             material: Material::default(),
