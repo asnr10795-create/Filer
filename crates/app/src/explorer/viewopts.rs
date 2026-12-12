@@ -108,6 +108,11 @@ impl Explorer {
         }
         if mode == ViewMode::Details {
             choices.push(Choice::Switch(ViewSwitch::DetailsTree));
+            choices.extend(
+                crate::prefs::Col::MOVABLE
+                    .into_iter()
+                    .map(|col| Choice::Switch(ViewSwitch::Column(col))),
+            );
         }
         choices.extend([
             Choice::Switch(ViewSwitch::ShowHidden),
@@ -319,7 +324,18 @@ impl Explorer {
         let toggles: Vec<AnyElement> = choices
             .iter()
             .filter_map(|&choice| match choice {
-                Choice::Switch(switch) => Some(toggle_row(switch, &settings, mark(choice))),
+                Choice::Switch(switch) if !matches!(switch, ViewSwitch::Column(_)) => {
+                    Some(toggle_row(switch, &settings, mark(choice)))
+                }
+                _ => None,
+            })
+            .collect();
+        let columns: Vec<AnyElement> = choices
+            .iter()
+            .filter_map(|&choice| match choice {
+                Choice::Switch(switch @ ViewSwitch::Column(_)) => {
+                    Some(toggle_row(switch, &settings, mark(choice)))
+                }
                 _ => None,
             })
             .collect();
@@ -343,6 +359,11 @@ impl Explorer {
             .children(size_block)
             .child(div().my(theme::s_4()).h(px(1.)).bg(theme::line()))
             .children(toggles)
+            .when(!columns.is_empty(), |d| {
+                d.child(div().my(theme::s_4()).h(px(1.)).bg(theme::line()))
+                    .child(section_label(t!("settings.columns")))
+                    .children(columns)
+            })
     }
 
     /// Icons: label with the current size, and the slider between a small and a large grid glyph.
@@ -550,6 +571,22 @@ fn density_block(density: Density, marks: [Mark; 3]) -> AnyElement {
 
 /// A switch row: label (and a one-line description), an optional shortcut, the switch.
 /// `(claim, ring)`: the keyboard is on the switch.
+fn column_switch_id(col: crate::prefs::Col) -> &'static str {
+    use crate::prefs::Col;
+    match col {
+        Col::Name => "vo-col-name",
+        Col::Modified => "vo-col-modified",
+        Col::Created => "vo-col-created",
+        Col::Type => "vo-col-type",
+        Col::Size => "vo-col-size",
+        Col::Extension => "vo-col-extension",
+        Col::Attributes => "vo-col-attributes",
+        Col::LinkTarget => "vo-col-link-target",
+        Col::Dimensions => "vo-col-dimensions",
+        Col::Location => "vo-col-location",
+    }
+}
+
 fn toggle_row(switch: ViewSwitch, settings: &Settings, (claim, ring): Mark) -> AnyElement {
     let (id, label, desc, shortcut) = match switch {
         ViewSwitch::GroupRows => ("vo-group-rows", t!("settings.group_rows"), None, None),
@@ -571,6 +608,7 @@ fn toggle_row(switch: ViewSwitch, settings: &Settings, (claim, ring): Mark) -> A
             None,
             None,
         ),
+        ViewSwitch::Column(col) => (column_switch_id(col), col.label(), None, None),
     };
     let on = switch.on(settings);
     // The switch is named after the row for screen readers (#322).
