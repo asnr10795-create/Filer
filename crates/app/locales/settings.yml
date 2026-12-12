@@ -3230,7 +3230,7 @@ density.compact:
   fr: "Compacte"
   ko: "간단히"
 density.standard:
-  en: Standard
+  en: Default
   zh-TW: 標準
   zh-CN: 标准
   de: Standard
@@ -3241,7 +3241,7 @@ density.standard:
   fr: "Standard"
   ko: "표준"
 density.comfortable:
-  en: Comfortable
+  en: Relaxed
   zh-TW: 寬鬆
   zh-CN: 宽松
   de: Komfortabel
