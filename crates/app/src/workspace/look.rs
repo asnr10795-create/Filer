@@ -37,7 +37,9 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     let dark = forced
         .or(chosen)
         .unwrap_or_else(|| is_dark(window.appearance()));
-    theme::set_high_contrast(look.theme == crate::settings::ThemeMode::HighContrast && forced.is_none());
+    theme::set_high_contrast(
+        look.theme == crate::settings::ThemeMode::HighContrast && forced.is_none(),
+    );
     if dark != theme::is_dark() {
         theme::set_dark(dark);
         window.refresh();
