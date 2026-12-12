@@ -29,8 +29,21 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
             _ => None,
         });
     let look = SettingsStore::global(cx).read(cx).settings.clone();
+    let chosen = match look.theme {
+        crate::settings::ThemeMode::Light => Some(false),
+        crate::settings::ThemeMode::Dark | crate::settings::ThemeMode::HighContrast => Some(true),
+        crate::settings::ThemeMode::System => None,
+    };
+    let dark = forced
+        .or(chosen)
+        .unwrap_or_else(|| is_dark(window.appearance()));
+    theme::set_high_contrast(look.theme == crate::settings::ThemeMode::HighContrast && forced.is_none());
+    if dark != theme::is_dark() {
+        theme::set_dark(dark);
+        window.refresh();
+    }
     let accent = chosen_accent(look.accent);
-    // Before the accent and tint: they are worked out against the dark palette.
+    // Before the accent and tint: they are worked out against the selected dark palette.
     theme::set_dark_gray(look.dark_shade == crate::settings::DarkShade::Gray);
     theme::set_sidebar_collapsed(look.sidebar_collapsed);
     theme::set_accent(accent);
@@ -46,6 +59,7 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     theme::set_scale(look.ui_scale);
     theme::set_sidebar_base(look.sidebar_width);
     theme::set_density(look.density);
+    theme::set_corner_radius(look.corner_radius);
     theme::set_backdrop(look.background_image.clone().map(|path| {
         (
             path,
@@ -66,18 +80,7 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     } else {
         gpui::WindowBackgroundAppearance::Opaque
     });
-    let chosen = match SettingsStore::global(cx).read(cx).settings.theme {
-        crate::settings::ThemeMode::Light => Some(false),
-        crate::settings::ThemeMode::Dark => Some(true),
-        crate::settings::ThemeMode::System => None,
-    };
-    let dark = forced
-        .or(chosen)
-        .unwrap_or_else(|| is_dark(window.appearance()));
-    if dark != theme::is_dark() {
-        theme::set_dark(dark);
-        window.refresh();
-    }
+
     if theme::mica()
         && let Some(hwnd) = Explorer::owner_from(window)
     {
