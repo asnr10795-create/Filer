@@ -103,6 +103,18 @@ settings.theme_dark:
   ru: "Темная"
   fr: "Sombre"
   ko: "어둡게"
+settings.theme_high_contrast:
+  en: High contrast
+  zh-TW: 高對比
+  zh-CN: 高对比
+settings.corner_radius:
+  en: Corner radius
+  zh-TW: 元件圓角
+  zh-CN: 元件圆角
+settings.corner_radius_desc:
+  en: "From square (0 px) to rounded (20 px)"
+  zh-TW: "從直角（0 px）到圓潤（20 px）"
+  zh-CN: "从直角（0 px）到圆润（20 px）"
 settings.group_colors:
   en: "Theme and color"
   zh-TW: "主題與顏色"
