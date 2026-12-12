@@ -153,22 +153,41 @@ macro_rules! scaled {
     };
 }
 
+fn scaled_font_px(base: f32) -> Pixels {
+    let density = match ROOM.load(Ordering::Relaxed) {
+        0 => 0.96,
+        2 => 1.04,
+        _ => 1.,
+    };
+    scaled_px(base * density)
+}
+
+macro_rules! scaled_font {
+    ($name:ident, $base:expr) => {
+        #[doc = concat!(stringify!($base), " px at 100%, at the current density and scale.")]
+        #[inline]
+        pub fn $name() -> Pixels {
+            scaled_font_px($base)
+        }
+    };
+}
+
 // Tiny marks beside other text only (a menu button's access key, counts and sort numbers);
 // everything else reads at 12 px or more, key labels too (`components::Keycap`).
-scaled!(fs_11, 11.);
+scaled_font!(fs_11, 11.);
 // Secondary text: dates, types, sizes, captions, hints; a panel's labels.
-scaled!(fs_12, 12.);
+scaled_font!(fs_12, 12.);
 // Dense body: card headings, Properties' labels, the corner cards' text.
-scaled!(fs_13, 13.);
+scaled_font!(fs_13, 13.);
 // Body: list names, menu items, sidebar items, a nav group's heading, settings rows, dialog text
 // (WinUI's body size).
-scaled!(fs_14, 14.);
+scaled_font!(fs_14, 14.);
 // A dialog's title and a page's section headings, semibold.
-scaled!(fs_15, 15.);
+scaled_font!(fs_15, 15.);
 // A window's or a hero's title (Properties, About), semibold.
-scaled!(fs_20, 20.);
+scaled_font!(fs_20, 20.);
 // Page titles (Home, Settings), semibold.
-scaled!(fs_24, 24.);
+scaled_font!(fs_24, 24.);
 
 // --- Spacing and heights (multiples of 4) ---
 
